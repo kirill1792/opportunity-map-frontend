@@ -83,13 +83,8 @@ export const GOAL_OPTIONS = [
 export const PREFERRED_FORMAT_OPTIONS = [
     { value: "internship", label: "Internship" },
     { value: "hackathon", label: "Hackathon" },
-    { value: "research_program", label: "Research program" },
-    { value: "summer_school", label: "Summer school" },
-    { value: "grant", label: "Grant" },
+    { value: "school", label: "School" },
     { value: "competition", label: "Competition" },
-    { value: "open_source_project", label: "Open-source project" },
+    { value: "event", label: "Event" },
     { value: "course", label: "Course" },
-    { value: "conference", label: "Conference" },
-    { value: "junior_job", label: "Junior job" },
-    { value: "trainee_program", label: "Trainee program" },
 ] as const;
