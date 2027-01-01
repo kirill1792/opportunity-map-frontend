@@ -1,93 +1,43 @@
-import {type FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { loginById } from "../api/authApi";
+import { type FormEvent, useState } from "react";
+import { Link } from "react-router-dom";
+import { login } from "../api/authApi";
+import { useAuth } from "../useAuth";
 
 export function LoginPage() {
-    const navigate = useNavigate();
-
-    const [userId, setUserId] = useState("");
+    const { signIn } = useAuth();
     const [error, setError] = useState("");
-    const [isLoading, setIsLoading] = useState(false);
+    const [busy, setBusy] = useState(false);
 
     async function handleLogin(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-
-        const trimmedUserId = userId.trim();
-
-        if (!trimmedUserId) {
-            setError("Enter your temporary user ID");
-            return;
-        }
-
+        const fields = new FormData(event.currentTarget);
+        setBusy(true);
+        setError("");
         try {
-            setIsLoading(true);
-            setError("");
-
-            const session = await loginById(Number(trimmedUserId));
-
-            localStorage.setItem("user_id", String(session.user_id));
-
-            navigate("/profile");
+            signIn(await login(String(fields.get("username")), String(fields.get("password"))));
         } catch (err) {
-            setError(err instanceof Error ? err.message : "Failed to open profile");
+            setError(err instanceof Error ? err.message : "Could not sign in");
         } finally {
-            setIsLoading(false);
+            setBusy(false);
         }
     }
 
     return (
         <main className="app-shell">
-            <section className="hero-card">
-                <div className="hero-badge">MVP access</div>
-
-                <h1>Opportunity Map</h1>
-
-                <p className="hero-subtitle">
-                    A personal radar for internships, hackathons, research programs and
-                    student opportunities.
-                </p>
-
-                <div className="access-panel">
-                    <form onSubmit={handleLogin}>
-                        <div className="form-group">
-                            <label htmlFor="userId">Already have a temporary ID?</label>
-
-                            <div className="input-row">
-                                <input
-                                    id="userId"
-                                    type="number"
-                                    min="1"
-                                    placeholder="Enter user ID"
-                                    value={userId}
-                                    onChange={(event) => setUserId(event.target.value)}
-                                />
-
-                                <button className="button primary" type="submit">
-                                    {isLoading ? "Opening..." : "Open profile"}
-                                </button>
-                            </div>
-                        </div>
-
-                        {error && <p className="error-message">{error}</p>}
-                    </form>
-
-                    <div className="divider">
-                        <span>or</span>
-                    </div>
-
-                    <button
-                        className="button secondary"
-                        type="button"
-                        onClick={() => navigate("/create-profile")}
-                    >
-                        Create new profile
-                    </button>
-                </div>
-
-                <p className="note">
-                    Temporary MVP login: anyone with the user ID can open this test
-                    profile.
-                </p>
+            <section className="form-card login-card">
+                <Link className="back-link" to="/opportunities">← Browse opportunities</Link>
+                <h1>Sign in</h1>
+                <form className="profile-form" onSubmit={handleLogin}>
+                    <label>Username
+                        <input name="username" autoComplete="username" required maxLength={32} />
+                    </label>
+                    <label>Password
+                        <input name="password" type="password" autoComplete="current-password" required maxLength={128} />
+                    </label>
+                    {error && <p role="alert" className="error-message">{error}</p>}
+                    <button className="button primary" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+                    <Link className="button secondary" to="/create-profile">Create an account</Link>
+                </form>
             </section>
         </main>
     );

@@ -1,3 +1,4 @@
+import { useAuth } from "../useAuth";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -6,6 +7,7 @@ import { OpportunityCard } from "../components/OpportunityCard";
 import type { Opportunity } from "../types/opportunity";
 
 export function OpportunitiesPage() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [opportunities, setOpportunities] = useState<Opportunity[]>([]);
   const [error, setError] = useState("");
@@ -46,7 +48,7 @@ export function OpportunitiesPage() {
   }, []);
 
   function handleBack() {
-    const hasProfile = Boolean(localStorage.getItem("user_id"));
+    const hasProfile = Boolean(user);
     navigate(hasProfile ? "/profile" : "/login");
   }
 
@@ -56,7 +58,7 @@ export function OpportunitiesPage() {
         <header className="catalog-header">
           <div>
             <button className="back-link" type="button" onClick={handleBack}>
-              {localStorage.getItem("user_id") ? "← Profile" : "Sign in"}
+              {user ? "← Profile" : "Sign in"}
             </button>
             <div className="hero-badge">Opportunity catalog</div>
             <h1 className="catalog-title">Find your next opportunity</h1>
@@ -101,7 +103,7 @@ export function OpportunitiesPage() {
         {!isLoading && !error && opportunities.length === 0 && (
           <div className="catalog-state-card">
             <h2>No active opportunities yet</h2>
-            <p>Add the first opportunity through Swagger or an HTTP request.</p>
+            <p>Check back later for new opportunities.</p>
           </div>
         )}
 

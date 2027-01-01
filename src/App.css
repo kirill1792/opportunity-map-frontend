@@ -462,3 +462,9 @@ textarea:focus {
     justify-content: flex-start;
   }
 }
+
+.login-card { max-width: 500px; }
+.login-card .button { text-align: center; text-decoration: none; }
+.profile-form label input { display: block; margin-top: 8px; }
+.profile-form label small { display: block; margin-top: 6px; color: #59667b; }
+.session-notice { padding: 12px; text-align: center; background: #fff3da; color: #61450a; }

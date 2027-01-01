@@ -1,3 +1,4 @@
+import { useAuth } from "../useAuth";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -59,6 +60,7 @@ function SkillList({
 }
 
 export function OpportunityDetailsPage() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { opportunityId } = useParams();
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
@@ -83,7 +85,6 @@ export function OpportunityDetailsPage() {
         setError("");
         const loadedOpportunity = await getOpportunity(
             numericOpportunityId,
-            localStorage.getItem("user_id"),
         );
 
         if (!isCancelled) {
@@ -249,7 +250,7 @@ export function OpportunityDetailsPage() {
               <OpportunityMatchPanel
                   match={opportunity.match}
                   deadline={opportunity.deadline}
-                  hasUser={Boolean(localStorage.getItem("user_id"))}
+                  hasUser={Boolean(user)}
               />
             </div>
 

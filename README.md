@@ -30,18 +30,21 @@ different backend URL. Restart Vite after changing the environment file.
 Use port 5173 because the backend currently allows frontend development
 requests from localhost:5173 and 127.0.0.1:5173.
 
-## Demo flow
+## Account and demo flow
 
-- Open the catalog at `/opportunities`.
-- Go to `/login` to sign in or choose "Create new profile".
-- Fill out the profile form at `/create-profile`.
-- View or edit your profile at `/profile`.
-- Return to the catalog and open an opportunity to see the personalized match
-  and skill analysis.
+1. Browse the public catalog at `/opportunities`.
+2. Go to `/login` and choose **Create an account**. Registration creates the
+   account and student profile together. Sign in with a username and password.
+3. Edit your profile at `/profile` and open an opportunity to see your match.
+4. **Sign out everywhere** on the profile page invalidates all existing sessions.
 
-The catalog will be empty until opportunities are added through the backend
-Swagger UI at <http://127.0.0.1:8000/docs>; see the backend README for a sample.
-The current dev-ID login is for local testing only, not public deployment.
+The client stores a short-lived access token in sessionStorage for the current
+tab. Reloading verifies the session through GET /auth/me. When the token expires,
+sign in again. The old ID-based login has been removed. See the backend README
+for legacy account activation, migrations and administrator role assignment.
+
+Use the backend Swagger UI with an administrator token to add sample opportunities.
+This version does not include an administrator dashboard.
 
 ## Development checks
 

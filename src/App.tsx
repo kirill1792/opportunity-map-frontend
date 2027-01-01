@@ -7,17 +7,24 @@ import { OpportunitiesPage } from "./pages/OpportunitiesPage";
 import { OpportunityDetailsPage } from "./pages/OpportunityDetailsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 
+import { AuthProvider } from "./Auth";
+import { useAuth } from "./useAuth";
 import "./App.css";
 import "./opportunities.css";
 
 export default function App() {
+    return <AuthProvider><AppRoutes /></AuthProvider>;
+}
+
+function AppRoutes() {
+    const { user } = useAuth();
     return (
         <Routes>
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={user ? <Navigate to="/profile" replace /> : <LoginPage />} />
 
             <Route
                 path="/create-profile"
-                element={<CreateProfilePage />}
+                element={user ? <Navigate to="/profile" replace /> : <CreateProfilePage />}
             />
 
             <Route element={<AppLayout />}>
@@ -33,7 +40,7 @@ export default function App() {
 
                 <Route
                     path="/profile"
-                    element={<ProfilePage />}
+                    element={user ? <ProfilePage /> : <Navigate to="/login" replace />}
                 />
             </Route>
 
