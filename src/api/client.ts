@@ -4,7 +4,7 @@ const API_BASE_URL =
 type RequestOptions = {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     body?: unknown;
-    devUserId?: string | null;
+    anonymous?: boolean;
 };
 
 export async function apiRequest<T>(
@@ -15,8 +15,9 @@ export async function apiRequest<T>(
         "Content-Type": "application/json",
     };
 
-    if (options.devUserId) {
-        headers["X-Dev-User-Id"] = options.devUserId;
+    const token = options.anonymous ? null : globalThis.sessionStorage?.getItem("access_token");
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
     }
 
     const response = await fetch(`${API_BASE_URL}${path}`, {
@@ -26,6 +27,10 @@ export async function apiRequest<T>(
     });
 
     if (!response.ok) {
+        if (response.status === 401 && token && token === sessionStorage.getItem("access_token")) {
+            sessionStorage.removeItem("access_token");
+            window.dispatchEvent(new Event("auth-expired"));
+        }
         let message = "Request failed";
 
         try {

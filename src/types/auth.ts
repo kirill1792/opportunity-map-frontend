@@ -1,4 +1,11 @@
+export type Account = {
+    id: number;
+    username: string;
+    role: "student" | "admin";
+};
+
 export type AuthSession = {
-    user_id: number;
-    student_profile_id: number;
+    access_token: string;
+    token_type: "bearer";
+    user: Account;
 };

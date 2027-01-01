@@ -1,4 +1,4 @@
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
 import {
     GOAL_OPTIONS,
     INTEREST_OPTIONS,
@@ -13,6 +13,7 @@ import type {
 
 type StudentProfileFormProps = {
     formData: StudentProfileFormData;
+    children?: ReactNode;
     submitLabel: string;
     isLoading: boolean;
     onChange: (formData: StudentProfileFormData) => void;
@@ -28,6 +29,7 @@ function toggleStringValue(values: string[], value: string): string[] {
 }
 
 export function StudentProfileForm({
+                                       children,
                                        formData,
                                        submitLabel,
                                        isLoading,
@@ -104,6 +106,7 @@ export function StudentProfileForm({
 
     return (
         <form className="profile-form" onSubmit={handleSubmit}>
+            {children}
             <label>
                 Name
                 <input
@@ -302,7 +305,7 @@ export function StudentProfileForm({
                 />
             </label>
 
-            <button className="button primary full-width" type="submit">
+            <button className="button primary full-width" type="submit" disabled={isLoading}>
                 {isLoading ? "Saving..." : submitLabel}
             </button>
         </form>

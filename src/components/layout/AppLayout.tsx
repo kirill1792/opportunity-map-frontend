@@ -1,8 +1,10 @@
+import { useAuth } from "../../useAuth";
 import { NavLink, Outlet } from "react-router-dom";
 
 import "./AppLayout.css";
 
 export function AppLayout() {
+    const { user } = useAuth();
     return (
         <div className="app-layout">
             <header className="app-header">
@@ -24,14 +26,14 @@ export function AppLayout() {
                         </NavLink>
 
                         <NavLink
-                            to="/profile"
+                            to={user ? "/profile" : "/login"}
                             className={({ isActive }) =>
                                 isActive
                                     ? "app-navigation__link app-navigation__link--active"
                                     : "app-navigation__link"
                             }
                         >
-                            Profile
+                            {user ? "Profile" : "Sign in"}
                         </NavLink>
                     </nav>
                 </div>

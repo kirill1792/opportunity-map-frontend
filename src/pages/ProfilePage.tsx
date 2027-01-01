@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../useAuth";
 import { getMyProfile, updateMyProfile } from "../api/profileApi";
 import { StudentProfileForm } from "../components/StudentProfileForm";
 import {
@@ -37,7 +37,7 @@ function profileToFormData(profile: StudentProfile): StudentProfileFormData {
 }
 
 export function ProfilePage() {
-    const navigate = useNavigate();
+    const { user, signOut } = useAuth();
 
     const [profile, setProfile] = useState<StudentProfile | null>(null);
     const [formData, setFormData] = useState<StudentProfileFormData | null>(null);
@@ -46,17 +46,10 @@ export function ProfilePage() {
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        const userId = localStorage.getItem("user_id");
-
-        if (!userId) {
-            navigate("/login", { replace: true });
-            return;
-        }
-
-        async function loadProfile(currentUserId: string) {
+        async function loadProfile() {
             try {
                 setError("");
-                const loadedProfile = await getMyProfile(currentUserId);
+                const loadedProfile = await getMyProfile();
                 setProfile(loadedProfile);
                 setFormData(profileToFormData(loadedProfile));
             } catch (err) {
@@ -64,27 +57,17 @@ export function ProfilePage() {
             }
         }
 
-        void loadProfile(userId);
-    }, [navigate]);
-
-    function handleLogout() {
-        localStorage.removeItem("user_id");
-        navigate("/login", { replace: true });
-    }
+        void loadProfile();
+    }, []);
 
     async function handleSaveProfile() {
-        const userId = localStorage.getItem("user_id");
-
-        if (!userId || !formData) {
-            navigate("/login", { replace: true });
-            return;
-        }
+        if (!formData) return;
 
         try {
             setIsLoading(true);
             setError("");
 
-            const updatedProfile = await updateMyProfile(userId, formData);
+            const updatedProfile = await updateMyProfile(formData);
 
             setProfile(updatedProfile);
             setFormData(profileToFormData(updatedProfile));
@@ -102,7 +85,7 @@ export function ProfilePage() {
                 <section className="form-card">
                     <h1>Something went wrong</h1>
                     <p className="error-message">{error}</p>
-                    <button className="button secondary" onClick={handleLogout}>
+                    <button className="button secondary" onClick={signOut}>
                         Back to login
                     </button>
                 </section>
@@ -126,7 +109,7 @@ export function ProfilePage() {
                 <section className="form-card wide-card">
                     <div className="profile-header">
                         <div>
-                            <div className="hero-badge">Temporary ID: {profile.user_id}</div>
+                            <div className="hero-badge">{user?.username} · {user?.role}</div>
                             <h1>Edit profile</h1>
                             <p className="page-subtitle">
                                 Update your interests, skills, goals and availability.
@@ -164,7 +147,7 @@ export function ProfilePage() {
             <section className="form-card wide-card">
                 <div className="profile-header">
                     <div>
-                        <div className="hero-badge">Temporary ID: {profile.user_id}</div>
+                        <div className="hero-badge">{user?.username} · {user?.role}</div>
                         <h1>{profile.name}</h1>
                         <p className="page-subtitle">{profile.degree_direction}</p>
                     </div>
@@ -181,9 +164,9 @@ export function ProfilePage() {
                         <button
                             className="button secondary small"
                             type="button"
-                            onClick={handleLogout}
+                            onClick={signOut}
                         >
-                            Change ID
+                            Sign out everywhere
                         </button>
                     </div>
                 </div>
@@ -292,10 +275,6 @@ export function ProfilePage() {
                     )}
                 </section>
 
-                <p className="note">
-                    Save your temporary ID: <strong>{profile.user_id}</strong>. You can use
-                    it later to open this test profile.
-                </p>
             </section>
         </main>
     );
