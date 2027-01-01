@@ -47,7 +47,7 @@ export function OpportunitiesPage() {
 
   function handleBack() {
     const hasProfile = Boolean(localStorage.getItem("user_id"));
-    navigate(hasProfile ? "/profile" : "/");
+    navigate(hasProfile ? "/profile" : "/login");
   }
 
   return (
@@ -56,7 +56,7 @@ export function OpportunitiesPage() {
         <header className="catalog-header">
           <div>
             <button className="back-link" type="button" onClick={handleBack}>
-              ← Back
+              {localStorage.getItem("user_id") ? "← Profile" : "Sign in"}
             </button>
             <div className="hero-badge">Opportunity catalog</div>
             <h1 className="catalog-title">Find your next opportunity</h1>
