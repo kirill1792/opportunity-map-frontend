@@ -29,26 +29,26 @@ type CategoryMeta = {
 
 const CATEGORY_META: Record<MatchCategory, CategoryMeta> = {
     ready_now: {
-        label: "Готово к участию прямо сейчас",
-        description: "Профиль хорошо соответствует этой возможности",
+        label: "Ready now",
+        description: "Your profile is a strong match",
         icon: "✓",
         tone: "ready",
     },
     almost_ready: {
-        label: "Почти готово к участию",
-        description: "Небольшая подготовка заметно усилит вашу заявку",
+        label: "Almost ready",
+        description: "Some preparation could strengthen your application",
         icon: "↗",
         tone: "almost",
     },
     long_term: {
-        label: "Хорошая цель на перспективу",
-        description: "Возможность полезна как ориентир для развития",
+        label: "Long-term goal",
+        description: "Use this opportunity as a guide for your development",
         icon: "◎",
         tone: "future",
     },
     not_recommended: {
-        label: "Сейчас подходит не идеально",
-        description: "Перед подачей стоит внимательно проверить ограничения",
+        label: "Not recommended right now",
+        description: "Review the requirements and restrictions before applying",
         icon: "!",
         tone: "weak",
     },
@@ -67,13 +67,13 @@ const SCORE_LABELS: Array<{
     >;
     label: string;
 }> = [
-    { key: "skill_score", label: "Навыки" },
-    { key: "interest_score", label: "Интересы" },
-    { key: "level_score", label: "Уровень" },
-    { key: "format_score", label: "Формат" },
-    { key: "deadline_score", label: "Дедлайн" },
-    { key: "goal_score", label: "Цели" },
-    { key: "effort_score", label: "Нагрузка" },
+    { key: "skill_score", label: "Skills" },
+    { key: "interest_score", label: "Interests" },
+    { key: "level_score", label: "Experience" },
+    { key: "format_score", label: "Format" },
+    { key: "deadline_score", label: "Deadline" },
+    { key: "goal_score", label: "Goals" },
+    { key: "effort_score", label: "Workload" },
 ];
 
 const SKILL_LABELS = new Map(
@@ -94,23 +94,7 @@ function getSkillLabel(skill: string): string {
 }
 
 function getDayWord(days: number): string {
-    const absoluteDays = Math.abs(days);
-    const lastTwoDigits = absoluteDays % 100;
-    const lastDigit = absoluteDays % 10;
-
-    if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
-        return "дней";
-    }
-
-    if (lastDigit === 1) {
-        return "день";
-    }
-
-    if (lastDigit >= 2 && lastDigit <= 4) {
-        return "дня";
-    }
-
-    return "дней";
+    return Math.abs(days) === 1 ? "day" : "days";
 }
 
 function formatDeadlineDate(deadline: string | null): string | null {
@@ -124,7 +108,7 @@ function formatDeadlineDate(deadline: string | null): string | null {
         return null;
     }
 
-    return new Intl.DateTimeFormat("ru-RU", {
+    return new Intl.DateTimeFormat("en-GB", {
         day: "numeric",
         month: "long",
         year: "numeric",
@@ -137,22 +121,22 @@ function getDeadlineCopy(
 ): { eyebrow: string; value: string } {
     if (daysLeft !== null) {
         if (daysLeft < 0) {
-            return { eyebrow: "Дедлайн", value: "Уже прошёл" };
+            return { eyebrow: "Deadline", value: "Passed" };
         }
 
         if (daysLeft === 0) {
-            return { eyebrow: "Дедлайн", value: "Сегодня" };
+            return { eyebrow: "Deadline", value: "Today" };
         }
 
         return {
-            eyebrow: "До дедлайна",
+            eyebrow: "Time remaining",
             value: `${daysLeft} ${getDayWord(daysLeft)}`,
         };
     }
 
     return {
-        eyebrow: "Дедлайн",
-        value: formatDeadlineDate(deadline) ?? "Не указан",
+        eyebrow: "Deadline",
+        value: formatDeadlineDate(deadline) ?? "Not specified",
     };
 }
 
@@ -200,7 +184,7 @@ function MatchedSkillChip({ skill }: { skill: MatchedSkill }) {
             <span>
         <strong>{getSkillLabel(skill.skill)}</strong>
         <small>
-          Ваш уровень {skill.current_level}, нужен {skill.required_level}
+          Your level: {skill.current_level}, required: {skill.required_level}
         </small>
       </span>
         </div>
@@ -227,7 +211,7 @@ function MissingSkillRow({
             <div className="match-skill-gap-copy">
                 <div>
                     <strong>{getSkillLabel(skill.skill)}</strong>
-                    {niceToHave && <span>Будет плюсом</span>}
+                    {niceToHave && <span>Nice to have</span>}
                 </div>
                 <span>
           {skill.current_level} → {skill.required_level}
@@ -275,22 +259,22 @@ export function OpportunityMatchPanel({
                     ✦
                 </div>
                 <div className="match-empty-copy">
-                    <span className="match-kicker">Персональный разбор</span>
+                    <span className="match-kicker">Personal match</span>
                     <h2>
                         {hasUser
-                            ? "Создайте профиль — и мы оценим эту возможность"
-                            : "Узнайте, насколько эта возможность подходит именно вам"}
+                            ? "Create a profile to see your match"
+                            : "Find out how well this opportunity fits you"}
                     </h2>
                     <p>
-                        Сопоставим навыки, интересы, цели и доступное время, а затем
-                        подскажем, что стоит сделать перед подачей заявки.
+                        We compare your skills, interests, goals and available time,
+                        then suggest steps to take before applying.
                     </p>
                 </div>
                 <Link
                     className="match-empty-action"
                     to={hasUser ? "/create-profile" : "/login"}
                 >
-                    {hasUser ? "Создать профиль" : "Войти и проверить"}
+                    {hasUser ? "Create profile" : "Sign in to see your match"}
                     <span aria-hidden="true">→</span>
                 </Link>
             </section>
@@ -313,10 +297,10 @@ export function OpportunityMatchPanel({
         match.nice_missing_skills.length > 0;
     const eligibilityCopy =
         match.eligibility_status === "eligible"
-            ? "Базовые условия участия выполнены"
+            ? "Basic eligibility requirements met"
             : match.eligibility_status === "ineligible"
-                ? "Есть ограничения для участия"
-                : "Условия участия стоит проверить вручную";
+                ? "Eligibility restrictions apply"
+                : "Review eligibility requirements manually";
 
     return (
         <section
@@ -336,8 +320,8 @@ export function OpportunityMatchPanel({
             <strong>{score}%</strong>
           </span>
           <span className="match-summary-copy">
-            <span className="match-kicker">Персональный разбор</span>
-            <strong>Процент совпадения</strong>
+            <span className="match-kicker">Personal match</span>
+            <strong>Match Score</strong>
           </span>
         </span>
 
@@ -346,7 +330,7 @@ export function OpportunityMatchPanel({
             {category.icon}
           </span>
           <span>
-            <small>Ваш статус</small>
+            <small>Your match</small>
             <strong>{category.label}</strong>
             <span>{category.description}</span>
           </span>
@@ -359,11 +343,11 @@ export function OpportunityMatchPanel({
                 >
           <small>{deadlineCopy.eyebrow}</small>
           <strong>{deadlineCopy.value}</strong>
-                    {match.is_urgent && <span>Стоит поторопиться</span>}
+                    {match.is_urgent && <span>Apply soon</span>}
         </span>
 
                 <span className="match-summary-action">
-          {isExpanded ? "Скрыть подробности" : "Подробнее"}
+          {isExpanded ? "Hide details" : "View details"}
                     <span className="match-chevron" aria-hidden="true">
             ↓
           </span>
@@ -373,8 +357,8 @@ export function OpportunityMatchPanel({
             <div className="match-expanded-content" id={detailsId} hidden={!isExpanded}>
                 <div className="match-expanded-intro">
                     <div>
-                        <span className="match-kicker">Разбор рекомендации</span>
-                        <h2>Как эта возможность соотносится с вашим профилем</h2>
+                        <span className="match-kicker">Recommendation breakdown</span>
+                        <h2>How this opportunity matches your profile</h2>
                     </div>
                     <span
                         className={`match-eligibility match-eligibility-${match.eligibility_status}`}
@@ -386,30 +370,30 @@ export function OpportunityMatchPanel({
 
                 <div className="match-insights-grid">
                     <InsightCard
-                        title="Почему стоит участвовать"
+                        title="Why it fits"
                         icon="✦"
                         tone="positive"
                         items={match.reasons}
-                        emptyText="Явных преимуществ пока немного — ориентируйтесь на навыки и шаги ниже."
+                        emptyText="No clear advantages yet. Review the skills and next steps below."
                     />
                     <InsightCard
-                        title="На что обратить внимание"
+                        title="Things to consider"
                         icon="!"
                         tone="warning"
                         items={match.warnings}
-                        emptyText="Критичных препятствий для участия не обнаружено."
+                        emptyText="No major concerns identified."
                     />
                 </div>
 
                 {hasSkillData && (
                     <MatchSection
-                        title="Ваши навыки"
-                        subtitle="Что уже закрывает требования и что можно подтянуть"
+                        title="Your skills"
+                        subtitle="Which requirements you meet and what you can improve"
                     >
                         <div className="match-skills-layout">
                             {match.matched_skills.length > 0 && (
                                 <div className="match-skill-column">
-                                    <h4>Уже подходит</h4>
+                                    <h4>Matched skills</h4>
                                     <div className="match-skill-stack">
                                         {match.matched_skills.map((skill) => (
                                             <MatchedSkillChip
@@ -424,7 +408,7 @@ export function OpportunityMatchPanel({
                             {(match.missing_skills.length > 0 ||
                                 match.nice_missing_skills.length > 0) && (
                                 <div className="match-skill-column">
-                                    <h4>Можно усилить</h4>
+                                    <h4>Skills to improve</h4>
                                     <div className="match-skill-stack">
                                         {match.missing_skills.map((skill) => (
                                             <MissingSkillRow
@@ -448,8 +432,8 @@ export function OpportunityMatchPanel({
 
                 {match.next_steps.length > 0 && (
                     <MatchSection
-                        title="Что сделать дальше"
-                        subtitle="Небольшой план, который поможет перейти к заявке"
+                        title="Next steps"
+                        subtitle="A short plan to help you prepare your application"
                     >
                         <ol className="match-next-steps">
                             {match.next_steps.map((step, index) => (
@@ -464,8 +448,8 @@ export function OpportunityMatchPanel({
 
                 {availableScores.length > 0 && (
                     <MatchSection
-                        title="Из чего складывается результат"
-                        subtitle="Каждый фактор оценивается отдельно; если данных нет, он не снижает итог"
+                        title="Score breakdown"
+                        subtitle="Each factor is scored separately; unavailable factors do not lower your score"
                     >
                         <div className="match-score-breakdown">
                             {availableScores.map(({ key, label, value }) => {
