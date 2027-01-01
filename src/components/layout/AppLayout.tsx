@@ -20,7 +20,7 @@ export function AppLayout() {
                                     : "app-navigation__link"
                             }
                         >
-                            Возможности
+                            Opportunities
                         </NavLink>
 
                         <NavLink
@@ -31,7 +31,7 @@ export function AppLayout() {
                                     : "app-navigation__link"
                             }
                         >
-                            Профиль
+                            Profile
                         </NavLink>
                     </nav>
                 </div>

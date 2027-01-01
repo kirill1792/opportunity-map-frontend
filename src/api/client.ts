@@ -1,8 +1,8 @@
 const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
+    import.meta.env?.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
 type RequestOptions = {
-    method?: "GET" | "POST" | "PUT" | "DELETE";
+    method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     body?: unknown;
     devUserId?: string | null;
 };
@@ -22,7 +22,7 @@ export async function apiRequest<T>(
     const response = await fetch(`${API_BASE_URL}${path}`, {
         method: options.method ?? "GET",
         headers,
-        body: options.body ? JSON.stringify(options.body) : undefined,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
     });
 
     if (!response.ok) {
@@ -30,12 +30,36 @@ export async function apiRequest<T>(
 
         try {
             const errorBody = await response.json();
-            message = errorBody.detail ?? message;
+            const detail: unknown = errorBody?.detail;
+
+            if (typeof detail === "string" && detail.trim()) {
+                message = detail;
+            } else if (Array.isArray(detail)) {
+                const validationMessages = detail.flatMap((item) => {
+                    if (typeof item?.msg !== "string") {
+                        return [];
+                    }
+
+                    const location = Array.isArray(item.loc)
+                        ? item.loc.filter((part: unknown) => part !== "body").join(".")
+                        : "";
+
+                    return [location ? `${location}: ${item.msg}` : item.msg];
+                });
+
+                if (validationMessages.length > 0) {
+                    message = validationMessages.join("; ");
+                }
+            }
         } catch {
             // ignore non-json error response
         }
 
         throw new Error(message);
+    }
+
+    if (response.status === 204 || response.status === 205) {
+        return undefined as T;
     }
 
     return response.json() as Promise<T>;

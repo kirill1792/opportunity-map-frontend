@@ -46,7 +46,7 @@ export function CreateProfilePage() {
     return (
         <main className="page-shell">
             <section className="form-card wide-card">
-                <button className="back-link" type="button" onClick={() => navigate("/")}>
+                <button className="back-link" type="button" onClick={() => navigate("/login")}>
                     ← Back
                 </button>
 

@@ -78,7 +78,7 @@ export function LoginPage() {
                     <button
                         className="button secondary"
                         type="button"
-                        onClick={() => navigate("/profile/new")}
+                        onClick={() => navigate("/create-profile")}
                     >
                         Create new profile
                     </button>

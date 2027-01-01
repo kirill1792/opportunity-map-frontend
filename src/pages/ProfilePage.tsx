@@ -49,7 +49,7 @@ export function ProfilePage() {
         const userId = localStorage.getItem("user_id");
 
         if (!userId) {
-            navigate("/");
+            navigate("/login", { replace: true });
             return;
         }
 
@@ -69,14 +69,14 @@ export function ProfilePage() {
 
     function handleLogout() {
         localStorage.removeItem("user_id");
-        navigate("/");
+        navigate("/login", { replace: true });
     }
 
     async function handleSaveProfile() {
         const userId = localStorage.getItem("user_id");
 
         if (!userId || !formData) {
-            navigate("/");
+            navigate("/login", { replace: true });
             return;
         }
 
